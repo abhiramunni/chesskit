@@ -1013,3 +1013,35 @@ $('removeSamples').addEventListener('click', function(){
   toast(n?('Removed '+n+' sample game(s).'):'No samples to remove.');
 });
 var eraseArmed=false, eraseTimer=null;
+$('eraseAll').addEventListener('click', function(){
+  if(!eraseArmed){
+    eraseArmed=true; $('eraseAll').textContent='Tap again to erase';
+    eraseTimer=setTimeout(function(){ eraseArmed=false; $('eraseAll').textContent='Erase everything'; }, 4000);
+    return;
+  }
+  clearTimeout(eraseTimer); eraseArmed=false; $('eraseAll').textContent='Erase everything';
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state={seenIntro:true,coachDone:true,puzzleSolved:{},streak:0,lastPuzzleDay:'',games:[],samples:false,quizBest:null};
+  save(); buildPuzzleTabs(); loadPuzzle(0); buildOpeningCards(); renderOpening(); buildTactics(); renderGames(); updateQuizBest();
+  $('quizStart').style.display='block'; $('quizPlay').style.display='none'; $('quizDone').style.display='none';
+  toast('Everything erased. Fresh board.');
+});
+$('replayTour').addEventListener('click', function(){ showCoach(0); });
+
+/* ---------- init ---------- */
+(function init(){
+  buildPuzzleTabs();
+  loadPuzzle(0);
+  buildOpeningCards();
+  renderOpening();
+  buildTactics();
+  renderGames();
+  buildGuides();
+  updateQuizBest();
+  $('streakChip').textContent=state.streak+'-day streak';
+  var d=$('gDate'); if(d && !d.value) d.value=todayStr();
+})();
+})();
+</script>
+</body>
+</html>
