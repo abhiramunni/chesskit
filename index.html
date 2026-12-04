@@ -905,3 +905,44 @@ function renderQuestion(){
       for(var j=0;j<btns.length;j++){ btns[j].disabled=true; if(j===Q.a) btns[j].classList.add('right'); }
       if(idx===Q.a){ qz.score++; $('quizScore').textContent='Score: '+qz.score; }
       else { b.classList.add('wrong'); }
+      var ex=$('quizExpl');
+      ex.textContent=(idx===Q.a?'Correct. ':'Not quite \u2014 the answer is \u201c'+Q.opts[Q.a]+'\u201d. ')+Q.expl;
+      ex.classList.add('show');
+      $('quizNext').disabled=false;
+      $('quizNext').textContent=qz.i===QUIZ.length-1?'See my level \u2192':'Next question \u2192';
+    });
+    box.appendChild(b);
+  });
+  renderQuizDots();
+}
+function startQuiz(){
+  qz={i:0,score:0,answered:false};
+  $('quizStart').style.display='none'; $('quizDone').style.display='none'; $('quizPlay').style.display='block';
+  renderQuestion();
+}
+function finishQuiz(){
+  $('quizPlay').style.display='none'; $('quizDone').style.display='block';
+  var lv=quizLevel(qz.score);
+  $('quizLevel').textContent=lv[0];
+  $('quizVerdict').textContent=lv[1];
+  $('quizFinal').textContent='You scored '+qz.score+' out of '+QUIZ.length+'.';
+  if(state.quizBest==null || qz.score>state.quizBest){ state.quizBest=qz.score; save(); }
+  updateQuizBest();
+}
+function updateQuizBest(){
+  $('quizBest').textContent='Best score: '+(state.quizBest==null?'\u2013':state.quizBest+' / '+QUIZ.length);
+}
+$('quizBegin').addEventListener('click', startQuiz);
+$('quizRetry').addEventListener('click', startQuiz);
+$('quizNext').addEventListener('click', function(){
+  if(qz.i<QUIZ.length-1){ qz.i++; renderQuestion(); } else { finishQuiz(); }
+});
+$('quizToBoard').addEventListener('click', function(){ scrollToId('board'); });
+
+/* ---------- guides ---------- */
+var GUIDES=[
+  {t:'How the pieces move',b:'<b>King</b> \u2014 one square in any direction. <b>Queen</b> \u2014 any distance, any direction. <b>Rook</b> \u2014 any distance, straight lines. <b>Bishop</b> \u2014 any distance, diagonals only. <b>Knight</b> \u2014 an L-shape, two squares one way and one the other, jumping over pieces. <b>Pawn</b> \u2014 one square forward (two from its starting square), capturing one square diagonally forward.'},
+  {t:'Castling, simply',b:'Castling is the only move where two pieces move at once: the king slides two squares toward a rook, and the rook hops over it. You can castle only if neither piece has moved, the squares between them are empty, and the king is not in check, does not cross check, and does not land in check. Castle early \u2014 a king in the centre is a target.'},
+  {t:'En passant, simply',b:'If your opponent pushes a pawn two squares and it lands beside your pawn, you may capture it as if it had moved only one square \u2014 but only on your very next move. After that the chance is gone. It looks strange the first time you see it; it is completely legal.'},
+  {t:'Checkmate vs stalemate',b:'<b>Checkmate</b> \u2014 the king is in check and has no legal move: the game ends, and the side that delivered it wins. <b>Stalemate</b> \u2014 the side to move has no legal move but is <i>not</i> in check: the game is a draw. A player who is losing can sometimes force stalemate and save half a point.'},
+  {t:'Stop hanging pieces',b:'Most beginner games are decided by a piece left undefended \u2014 \u201chung\u201d. Before every move, ask three questions: 1) Is the piece I am moving defended? 2) Am I moving into a square an enemy piece attacks? 3) Does my move uncover an attack on something valuable behind it? Three seconds of checking saves whole games.'},
