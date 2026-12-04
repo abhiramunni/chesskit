@@ -946,3 +946,70 @@ var GUIDES=[
   {t:'En passant, simply',b:'If your opponent pushes a pawn two squares and it lands beside your pawn, you may capture it as if it had moved only one square \u2014 but only on your very next move. After that the chance is gone. It looks strange the first time you see it; it is completely legal.'},
   {t:'Checkmate vs stalemate',b:'<b>Checkmate</b> \u2014 the king is in check and has no legal move: the game ends, and the side that delivered it wins. <b>Stalemate</b> \u2014 the side to move has no legal move but is <i>not</i> in check: the game is a draw. A player who is losing can sometimes force stalemate and save half a point.'},
   {t:'Stop hanging pieces',b:'Most beginner games are decided by a piece left undefended \u2014 \u201chung\u201d. Before every move, ask three questions: 1) Is the piece I am moving defended? 2) Am I moving into a square an enemy piece attacks? 3) Does my move uncover an attack on something valuable behind it? Three seconds of checking saves whole games.'},
+  {t:'Time controls, explained',b:'<b>Bullet</b> (1 min) \u2014 frantic, mostly reflexes. <b>Blitz</b> (3\u20135 min) \u2014 fast and fun, but blunders are common. <b>Rapid</b> (10\u201325 min) \u2014 the best learning speed: time to think, fast enough to play often. <b>Classical</b> (60+ min) \u2014 slow, serious chess. If you want to improve, play rapid and review your games afterwards.'}
+];
+function buildGuides(){
+  var list=$('guideList'); list.innerHTML='';
+  GUIDES.forEach(function(G){
+    var d=document.createElement('div');
+    d.className='guide';
+    d.innerHTML='<button type="button"><span>'+esc(G.t)+'</span><span class="chev"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5l5 5 5-5z" fill="currentColor"/></svg></span></button><div class="body">'+G.b+'</div>';
+    d.querySelector('button').addEventListener('click', function(){ d.classList.toggle('open'); });
+    list.appendChild(d);
+  });
+}
+
+/* ---------- coach ---------- */
+var COACH=[
+  {t:'Solve on a real board',x:'Three puzzles, checked by an engine. Tap a white piece, then a glowing square. Hints are free, and the solution plays itself if you get stuck.'},
+  {t:'Learn an opening',x:'Four classic lines with the one idea behind each. Step through them slowly \u2014 the plan matters more than memorising the moves.'},
+  {t:'Log every game',x:'Wins, losses and draws all count. Your chart climbs when you learn from the losses, not just the wins. One line about each game is enough.'}
+];
+var coachStep=0;
+function showCoach(i){
+  coachStep=i;
+  $('coachStep').textContent='Step '+(i+1)+' of 3';
+  $('coachTitle').textContent=COACH[i].t;
+  $('coachText').textContent=COACH[i].x;
+  $('coachNext').textContent=i===2?'Start playing':'Next';
+  $('coach').classList.add('show');
+}
+function hideCoach(){
+  $('coach').classList.remove('show');
+  state.coachDone=true; save();
+}
+$('coachNext').addEventListener('click', function(){
+  if(coachStep<2) showCoach(coachStep+1); else hideCoach();
+});
+$('coachSkip').addEventListener('click', hideCoach);
+
+/* ---------- settings ---------- */
+function summaryText(){
+  var gs=sortedGames();
+  var wins=gs.filter(function(g){ return g.result==='W'; }).length;
+  var lines=['ChessKit \u2014 my chess summary'];
+  lines.push('Puzzles solved: '+solvedCount()+' of 3 \u00b7 Streak: '+state.streak+' day(s)');
+  lines.push('Games: '+gs.length+' \u00b7 Wins: '+wins+' \u00b7 Best quiz: '+(state.quizBest==null?'\u2013':state.quizBest+'/'+QUIZ.length));
+  gs.forEach(function(g){ lines.push('- '+g.date+': vs '+g.opp+' ('+g.colour+', '+(g.opening||'no opening')+') \u2014 '+(g.result==='W'?'Win':g.result==='L'?'Loss':'Draw')); });
+  return lines.join('\n');
+}
+$('copySummary').addEventListener('click', function(){
+  var txt=summaryText();
+  function done(){ toast('Summary copied.'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+});
+function fallbackCopy(txt){
+  try{
+    var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }catch(e){}
+}
+$('removeSamples').addEventListener('click', function(){
+  var n=state.games.filter(function(g){ return g.sample; }).length;
+  state.games=state.games.filter(function(g){ return !g.sample; });
+  state.samples=false; save(); renderGames();
+  toast(n?('Removed '+n+' sample game(s).'):'No samples to remove.');
+});
+var eraseArmed=false, eraseTimer=null;
