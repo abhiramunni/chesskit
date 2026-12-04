@@ -857,3 +857,51 @@ var QUIZ=[
   {q:'From d1, how many squares does the queen attack at the start of the game?',concept:'At the start, the queen is hemmed in by her own pieces. Count only the squares she can actually reach.',
    opts:['3 squares','5 squares','7 squares','9 squares'],a:1,
    expl:'5 squares \u2014 c1, c2, d2, e1 and e2. Her own pawns, knight and bishop block everything else. Development is mostly about clearing these lines.'},
+  {q:'Which piece can jump over other pieces?',concept:'Five of the six pieces slide and are blocked by anything in the way. One is different.',
+   opts:['The bishop','The knight','The rook','The queen'],a:1,
+   expl:'The knight. It is the only piece that jumps, which is why it is so good at forks \u2014 it lands where no sliding piece can reach.'},
+  {q:'Can you castle through check?',concept:'Castling has three rules about check: not out of it, not through it, not into it.',
+   opts:['Yes, if the rook is safe','No \u2014 never through check','Only on the kingside','Only once per game'],a:1,
+   expl:'No. You cannot castle out of check, through check, or into check. If any square the king crosses is attacked, castling is illegal on that side.'},
+  {q:'What does stalemate mean?',concept:'Stalemate is when the side to move has no legal move \u2014 but is not in check.',
+   opts:['A win for the attacker','A loss for the side to move','A draw','A rematch'],a:2,
+   expl:'A draw. It is one of the great escape hatches in chess \u2014 a losing side that can force stalemate saves half a point. Always check for it in the endgame.'},
+  {q:'What is en passant?',concept:'It is French for \u201cin passing\u201d, and it only involves pawns.',
+   opts:['A pawn captures a pawn that just moved two squares','A king captures a pawn next to it','A rook swaps places with the king','A pawn promotes on the last rank'],a:0,
+   expl:'A pawn captures a pawn that just moved two squares, as if it had only moved one. You must take it on the very next move, or the chance is gone.'},
+  {q:'Smothered mate is delivered by which piece?',concept:'The king is boxed in by its own pieces. Only one piece attacks in the shape needed to reach it.',
+   opts:['The queen','The rook','The knight','The bishop'],a:2,
+   expl:'The knight. A smothered mate is always a knight, because only a knight can check a king that is surrounded by its own pieces \u2014 see the tactics deck above.'}
+];
+var qz={i:0,score:0,answered:false};
+function quizLevel(s){
+  if(s>=8) return ['Strong club player','You know the board cold. Time to spend your study hours on tactics and real games, not rules.'];
+  if(s>=5) return ['Club player','Solid foundations with a few gaps. Revisit the questions you missed \u2014 each explanation is the lesson.'];
+  return ['Developing beginner','You are at the start, which is the best place to be: every game teaches you something. Work through the tactics deck, then retake this quiz.'];
+}
+function renderQuizDots(){
+  var d=$('quizDots'); d.innerHTML='';
+  for(var i=0;i<QUIZ.length;i++){
+    var s=document.createElement('i');
+    if(i<qz.i) s.className='done'; else if(i===qz.i) s.className='cur';
+    d.appendChild(s);
+  }
+}
+function renderQuestion(){
+  var Q=QUIZ[qz.i];
+  $('quizCount').textContent='Question '+(qz.i+1)+' of '+QUIZ.length;
+  $('quizQ').textContent=Q.q;
+  $('quizConcept').textContent=Q.concept;
+  $('quizExpl').className='quiz-expl'; $('quizExpl').textContent='';
+  $('quizNext').disabled=true;
+  $('quizScore').textContent='Score: '+qz.score;
+  var box=$('quizOpts'); box.innerHTML=''; qz.answered=false;
+  Q.opts.forEach(function(opt,idx){
+    var b=document.createElement('button');
+    b.className='opt'; b.textContent=opt;
+    b.addEventListener('click', function(){
+      if(qz.answered) return; qz.answered=true;
+      var btns=box.querySelectorAll('.opt');
+      for(var j=0;j<btns.length;j++){ btns[j].disabled=true; if(j===Q.a) btns[j].classList.add('right'); }
+      if(idx===Q.a){ qz.score++; $('quizScore').textContent='Score: '+qz.score; }
+      else { b.classList.add('wrong'); }
