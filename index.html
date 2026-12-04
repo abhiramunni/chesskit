@@ -742,3 +742,68 @@ var TACTICS=[
   {name:'The pin',tryId:null,pieces:{e8:'bK',e6:'bN',e1:'wR',g1:'wK'},
    text:'A piece cannot move because it shields something more valuable. The knight on e6 is pinned to its king by the rook on e1 \u2014 step aside and the king is in check. Win the pinned piece by attacking it a second time.'},
   {name:'The skewer',tryId:null,pieces:{e8:'bQ',e7:'bK',e1:'wR',g1:'wK'},
+   text:'A pin in reverse: the king stands in front. The rook checks the king on e7, the king must step aside, and the queen behind it is lost. Attack the valuable piece first and the piece behind it falls.'},
+  {name:'Discovered attack',tryId:null,pieces:{g8:'bK',f7:'bQ',d5:'wN',b3:'wB',g1:'wK'},
+   text:'Move one piece and uncover another. The knight on d5 blocks the bishop on b3. When the knight jumps away with check, the bishop suddenly attacks the queen on f7. Two threats from a single move.'},
+  {name:'Back-rank mate',tryId:'p1',pieces:{g8:'bK',f7:'bP',g7:'bP',h7:'bP',a1:'wR',g1:'wK'},
+   text:'A king trapped behind its own pawns is mated by a rook or queen on the back rank. Always leave your king an escape square \u2014 one pawn push can be the difference between a win and a mate.'},
+  {name:'Smothered mate',tryId:null,pieces:{h8:'bK',g8:'bR',g7:'bP',h7:'bP',f7:'wN',g1:'wK'},
+   text:'The rarest pretty mate: the knight on f7 checks a king boxed in by its own rook and pawns. The king has no square at all. When a king is smothered, only a knight can reach it.'}
+];
+function buildTactics(){
+  var g=$('tacGrid'); g.innerHTML='';
+  TACTICS.forEach(function(T){
+    var d=document.createElement('div');
+    d.className='card tac';
+    d.innerHTML='<div class="board mini"></div><h3>'+esc(T.name)+'</h3><p>'+esc(T.text)+'</p>';
+    if(T.tryId){
+      var b=document.createElement('button');
+      b.className='btn small'; b.textContent='Try this puzzle \u2192';
+      b.addEventListener('click', function(){
+        var idx=PUZZLES.findIndex(function(P){ return P.id===T.tryId; });
+        loadPuzzle(idx); scrollToId('board');
+      });
+      d.appendChild(b);
+    }
+    g.appendChild(d);
+    renderBoard(d.querySelector('.mini'), T.pieces, {});
+  });
+}
+
+/* ---------- game log ---------- */
+function gamePoints(r){ return r==='W'?1:(r==='D'?0.5:0); }
+function sortedGames(){ return state.games.slice().sort(function(a,b){ return a.date<b.date? -1 : (a.date>b.date?1:0); }); }
+function renderGames(){
+  var gs=sortedGames();
+  var played=gs.length, wins=0, pts=0, wGames=0, wWins=0;
+  gs.forEach(function(g){
+    pts+=gamePoints(g.result);
+    if(g.result==='W') wins++;
+    if(g.colour==='White'){ wGames++; if(g.result==='W') wWins++; }
+  });
+  $('stPlayed').textContent=played;
+  $('stWins').textContent=wins;
+  $('stScore').textContent=played?Math.round(pts/played*100)+'%':'0%';
+  $('stWhite').textContent=wGames?Math.round(wWins/wGames*100)+'%':'\u2013';
+  var list=$('gameList'); list.innerHTML='';
+  $('logEmpty').style.display=played?'none':'block';
+  gs.slice().reverse().forEach(function(g){
+    var row=document.createElement('div');
+    row.className='game-row';
+    row.innerHTML='<span class="res '+g.result+'">'+g.result+'</span><div class="ginfo"><b>'+esc(g.opp)+' \u00b7 '+esc(g.colour)+'</b><span>'+esc(g.opening||'Opening not noted')+' \u00b7 '+esc(g.date)+(g.note?' \u2014 '+esc(g.note):'')+(g.sample?' \u00b7 sample':'')+'</span></div>';
+    var del=document.createElement('button');
+    del.className='del'; del.textContent='\u00d7'; del.setAttribute('aria-label','Delete game vs '+g.opp);
+    del.addEventListener('click', function(){
+      state.games=state.games.filter(function(x){ return x.id!==g.id; });
+      if(!state.games.some(function(x){ return x.sample; })) state.samples=false;
+      save(); renderGames(); toast('Game removed.');
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+  drawChart(gs);
+}
+function drawChart(gs){
+  var cv=$('scoreChart'); if(!cv) return;
+  var ctx=null; try{ ctx=cv.getContext('2d'); }catch(e){ ctx=null; }
+  if(!ctx) return;
