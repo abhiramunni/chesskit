@@ -182,3 +182,63 @@ nav a:hover{background:var(--paper2);color:var(--ink)}
 .guide .body b{color:var(--ink)}
 .guide .chev{transition:transform .2s;flex:none}
 .guide.open .chev{transform:rotate(180deg)}
+/* ---------- photo band / settings / footer ---------- */
+.band{margin-top:70px;position:relative;overflow:hidden;border-radius:26px}
+.band img{width:100%;height:340px;object-fit:cover;animation:kb 30s ease-in-out infinite alternate}
+.band .cap{position:absolute;left:0;right:0;bottom:0;padding:26px;background:linear-gradient(transparent,rgba(23,16,10,.85));color:#f7f1e5}
+.band .cap h3{font-size:26px}
+.settings{margin-top:34px;padding:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink2);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* ---------- coach ---------- */
+#coach{position:fixed;inset:0;z-index:150;background:rgba(23,16,10,.55);display:none;align-items:flex-end;justify-content:center;padding:20px}
+#coach.show{display:flex}
+#coach .box{background:var(--card);border-radius:18px;max-width:480px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#coach h3{font-size:23px;margin:6px 0}
+#coach p{color:var(--ink2);font-size:15px}
+#coach .row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#f7f1e5;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14.5px;z-index:180;transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){
+  .board-shell,.op-stage,.log-grid{grid-template-columns:1fr}
+  .board-wrap{position:static}
+  .op-cards{grid-template-columns:repeat(2,1fr)}
+  .tac-grid{grid-template-columns:1fr 1fr}
+  .stat-tiles{grid-template-columns:repeat(2,1fr)}
+  nav{display:none}
+}
+@media(max-width:560px){
+  .tac-grid{grid-template-columns:1fr}
+  .op-cards{grid-template-columns:1fr}
+  .sec{padding:44px 0 4px}
+  .darksec{padding:24px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Welcome to ChessKit">
+  <svg class="knight" viewBox="0 0 45 45" aria-hidden="true"><g fill="#f6efdd" stroke="#b07d3c" stroke-width="1.6" stroke-linejoin="round"><path d="M22 9c-1 3-3 4-5 6-3 3-4 6-4 9v3h-2l-1 9h25l-1-9h-2v-3c0-4-2-7-5-9 1-2 0-4-1-5-1 1-2 1-2 0-1-1-2-1-2-1z"/><path d="M12 36h21v3H12z"/></g><circle cx="18" cy="15" r="1.6" fill="#2b2118"/></svg>
+  <h1><span>C</span><span>h</span><span>e</span><span>s</span><span>s</span><span>K</span><span>i</span><span>t</span></h1>
+  <p>Every master was once a beginner.</p>
+  <div class="bar"><i></i></div>
+  <button class="skip" onclick="hideIntro(true)">Skip the intro</button>
+</div>
+
+<header>
+  <div class="hd">
+    <a class="logo" href="#top" aria-label="ChessKit home">
+      <svg viewBox="0 0 45 45" aria-hidden="true"><g fill="#2b2118" stroke="#b07d3c" stroke-width="1.6" stroke-linejoin="round"><path d="M22 9c-1 3-3 4-5 6-3 3-4 6-4 9v3h-2l-1 9h25l-1-9h-2v-3c0-4-2-7-5-9 1-2 0-4-1-5-1 1-2 1-2 0-1-1-2-1-2-1z"/><path d="M12 36h21v3H12z"/></g><circle cx="18" cy="15" r="1.6" fill="#f6efdd"/></svg>
+      ChessKit
+    </a>
+    <nav aria-label="Sections">
+      <a href="#board">Puzzles</a><a href="#openings">Openings</a><a href="#tactics">Tactics</a><a href="#log">My games</a><a href="#quiz">Quiz</a><a href="#guides">Guides</a>
+    </nav>
+    <span class="streak" id="streakChip" title="Puzzle streak">0-day streak</span>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
