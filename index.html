@@ -619,3 +619,68 @@ function playPuzzleMove(uci){
     if(br.done==='mate'){ puzzleDone('Checkmate! '+PUZZLES[pz.idx].explain); return; }
     if(br.done==='win'){ puzzleDone(PUZZLES[pz.idx].explain); return; }
   }
+  pz.busy=true;
+  var tok=pz.anim;
+  setTimeout(function(){
+    if(tok!==pz.anim) return;
+    if(br.reply){ applyMove(pz.pieces, br.reply); addMoveChip(br.replySan); pz.lastMove=[br.reply.slice(0,2),br.reply.slice(2)]; }
+    var next={}; next[br.then]={san:br.thenSan,mate:br.mate,done:br.done};
+    pz.node=next; pz.busy=false; renderPuzzleBoard();
+    showFeed('info','Black played '+br.replySan+'. Now finish it \u2014 the winning move is waiting.');
+  }, 650);
+}
+function onPuzzleSquare(sq){
+  if(pz.busy) return;
+  var pc=pz.pieces[sq];
+  if(pz.selected){
+    var mv=pz.selected+sq;
+    if(pz.node[mv]){ playPuzzleMove(mv); return; }
+    if(pc && pc[0]==='w'){
+      pz.selected=sq;
+      pz.hints=Object.keys(pz.node).filter(function(u){ return u.slice(0,2)===sq; }).map(function(u){ return u.slice(2); });
+      renderPuzzleBoard(); return;
+    }
+    pz.selected=null; pz.hints=[]; renderPuzzleBoard(); return;
+  }
+  if(pc && pc[0]==='w'){
+    pz.selected=sq;
+    pz.hints=Object.keys(pz.node).filter(function(u){ return u.slice(0,2)===sq; }).map(function(u){ return u.slice(2); });
+    renderPuzzleBoard();
+    if(!pz.hints.length) showFeed('info','That piece has no winning move in this puzzle \u2014 try another piece.');
+  }
+}
+function buildPuzzleTabs(){
+  var tabs=$('puzzleTabs'); tabs.innerHTML='';
+  PUZZLES.forEach(function(P,i){
+    var b=document.createElement('button');
+    b.className='tab'; b.textContent=(i+1)+'. '+P.name;
+    b.setAttribute('role','tab');
+    b.addEventListener('click', function(){ loadPuzzle(i); });
+    tabs.appendChild(b);
+  });
+}
+$('pzHint').addEventListener('click', function(){ showFeed('info','Hint: '+PUZZLES[pz.idx].hint); });
+$('pzReset').addEventListener('click', function(){ loadPuzzle(pz.idx); toast('Puzzle reset.'); });
+$('pzSolution').addEventListener('click', function(){
+  var P=PUZZLES[pz.idx]; var first=Object.keys(P.tree)[0]; var br=P.tree[first];
+  loadPuzzle(pz.idx); pz.busy=true;
+  var token=pz.anim;
+  setTimeout(function(){ if(token!==pz.anim) return; playPuzzleMove(first); }, 500);
+  setTimeout(function(){ if(token!==pz.anim) return; if(br.then){ playPuzzleMove(br.then); } pz.busy=false; }, 1600);
+  showFeed('info','Watch the board \u2014 the solution is playing itself.');
+});
+
+/* ---------- openings ---------- */
+var START_PIECES={};
+(function(){ var back=['R','N','B','Q','K','B','N','R'];
+  for(var f=0;f<8;f++){ START_PIECES[FILES[f]+'8']='b'+back[f]; START_PIECES[FILES[f]+'7']='bP'; START_PIECES[FILES[f]+'2']='wP'; START_PIECES[FILES[f]+'1']='w'+back[f]; }
+})();
+var OPENINGS=[
+  {id:'italian',name:'Italian Game',eco:'C50',line:'1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5',
+   idea:'Develop fast, control the centre, and aim both bishops at the black king. The oldest opening in the book \u2014 and still the friendliest first lesson.',
+   tip:'After 3... Bc5, White usually castles and then plays d3 and c3. Do not go pawn-hunting early; finish development first.',
+   moves:[['e2e4','e4'],['e7e5','e5'],['g1f3','Nf3'],['b8c6','Nc6'],['f1c4','Bc4'],['f8c5','Bc5']]},
+  {id:'sicilian',name:'Sicilian Defence',eco:'B20',line:'1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6',
+   idea:'Black refuses to copy 1... e5 and fights for the centre from the side. The sharpest reply to 1. e4 \u2014 expect a fight, not a quiet game.',
+   tip:'After 4... Nf6, develop with Nc3 and play for a kingside attack. Black will counter on the queenside. Both sides attack \u2014 that is the point.',
+   moves:[['e2e4','e4'],['c7c5','c5'],['g1f3','Nf3'],['d7d6','d6'],['d2d4','d4'],['c5d4','cxd4'],['f3d4','Nxd4'],['g8f6','Nf6']]},
