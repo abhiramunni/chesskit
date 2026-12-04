@@ -368,3 +368,64 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div>
       <div class="card" style="padding:18px 18px 8px;margin-bottom:16px">
         <b style="font-size:15px">Points over time</b>
+        <span class="helper"> — win 1, draw ½, loss 0. The line should climb.</span>
+        <canvas id="scoreChart" width="520" height="150" style="width:100%;height:150px;margin-top:8px" aria-label="Cumulative points chart"></canvas>
+      </div>
+      <div id="gameList"></div>
+      <p class="helper" id="logEmpty" style="display:none">No games yet. Log your first one — even a loss counts, it is data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 QUIZ ============ -->
+<section class="sec wrap" id="quiz">
+  <p class="num">05 · KNOW YOUR LEVEL</p>
+  <h2>Ten questions. One honest level.</h2>
+  <p class="lede">A short practice quiz, not an exam. Each question starts with the idea, then asks you to pick — and explains why, right or wrong.</p>
+  <div class="card quiz-card" id="quizCard">
+    <div id="quizStart">
+      <p class="kicker">10 questions · about 3 minutes</p>
+      <p class="q">How well do you really know the board?</p>
+      <p class="helper">Questions cover how pieces move, how much they are worth, and the rules beginners trip over most. Your best score is saved on this device.</p>
+      <div class="quiz-foot"><span class="chip" id="quizBest">Best score: –</span><button class="btn gold" id="quizBegin">Start the quiz</button></div>
+    </div>
+    <div id="quizPlay" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span class="kicker" id="quizCount">Question 1 of 10</span>
+        <span class="dots" id="quizDots"></span>
+      </div>
+      <p class="q" id="quizQ"></p>
+      <p class="helper" id="quizConcept"></p>
+      <div id="quizOpts"></div>
+      <div class="quiz-expl" id="quizExpl"></div>
+      <div class="quiz-foot"><span class="helper" id="quizScore">Score: 0</span><button class="btn" id="quizNext" disabled>Next question →</button></div>
+    </div>
+    <div id="quizDone" style="display:none;text-align:center">
+      <p class="kicker">Your level</p>
+      <p class="q" id="quizLevel" style="font-size:30px"></p>
+      <p class="helper" id="quizVerdict"></p>
+      <p style="margin-top:10px"><b id="quizFinal" style="font-size:18px"></b></p>
+      <div class="quiz-foot" style="justify-content:center;gap:10px"><button class="btn ghost" id="quizRetry">Try again</button><button class="btn gold" id="quizToBoard">Back to the puzzles</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 GUIDES ============ -->
+<section class="sec wrap" id="guides">
+  <p class="num">06 · GUIDES</p>
+  <h2>The rules, in plain words.</h2>
+  <p class="lede">Six short guides. No jargon, no ten-page rulebook — just the thing you actually need at the board.</p>
+  <div style="margin-top:24px" id="guideList"></div>
+</section>
+
+<section class="wrap">
+  <div class="band">
+    <img src="chesskit-flatlay.webp" alt="Chess pieces, a notebook with game notation and a cup of filter coffee on a wooden table">
+    <div class="cap"><h3>One puzzle a day keeps the blunders away.</h3><p style="color:#d8c9a8">Come back tomorrow — the puzzle of the day changes with the date, and your streak is waiting.</p></div>
+  </div>
+  <div class="card settings">
+    <div><b style="font-size:17px">Your data stays yours</b><br><span class="helper">Everything lives in this browser only. No account, no uploads.</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn ghost small" id="copySummary">Copy my summary</button>
+      <button class="btn ghost small" id="removeSamples">Remove samples</button>
+      <button class="btn ghost small" id="eraseAll">Erase everything</button>
