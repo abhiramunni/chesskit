@@ -242,3 +242,61 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <main id="top">
 <section class="hero">
+  <div class="photo"><img src="chesskit-hero.webp" alt="A wooden chess board mid-game in warm golden-hour light"></div>
+  <div class="scrim"></div>
+  <div class="inner">
+    <p class="kicker" style="color:var(--gold)">Learn chess · one good move at a time</p>
+    <h1>Every master was<br>once a <em>beginner.</em></h1>
+    <p>Three real puzzles on a board you can touch, four classic openings to play through, six tactics explained in plain words, and a log that remembers every game you play.</p>
+    <div class="cta">
+      <button class="btn gold" onclick="scrollToId('board')">Solve today's puzzle</button>
+      <button class="btn" style="background:rgba(247,241,229,.14);border:1px solid rgba(247,241,229,.5)" onclick="scrollToId('quiz')">Check my level</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>hand-checked puzzles</span></div>
+      <div class="stat"><b>4</b><span>classic openings</span></div>
+      <div class="stat"><b>6</b><span>tactics, plain words</span></div>
+      <div class="stat"><b>10</b><span>quiz questions</span></div>
+    </div>
+    <div class="wcc"><b>World Chess Championship 2026 — Game 7 drawn.</b> Defending champion D Gukesh held challenger Javokhir Sindarov on 3 Dec, ending a two-game losing run. The board below is how you start thinking like them: one forcing move at a time.</div>
+  </div>
+</section>
+
+<!-- ============ 01 PUZZLES ============ -->
+<section class="sec wrap" id="board">
+  <p class="num">01 · THE BOARD</p>
+  <h2>Solve it on the board.</h2>
+  <p class="lede">Tap one of your white pieces, then tap a glowing square to move. Every puzzle here was checked move by move — if a line works, the board says so.</p>
+  <div class="board-shell">
+    <div class="board-wrap">
+      <div class="board" id="puzzleBoard" role="application" aria-label="Chess puzzle board"></div>
+      <p class="helper" style="margin-top:10px">White to play. Tap a white piece to see where it can go in this puzzle.</p>
+    </div>
+    <div class="card panel">
+      <div class="tabs" id="puzzleTabs" role="tablist"></div>
+      <div class="puzzle-meta">
+        <span class="diff easy" id="pzDiff">Easy</span>
+        <b id="pzName" style="font-family:Fraunces,serif;font-size:20px">Back-rank mate</b>
+        <span class="chip" id="pzGoal">Mate in 1</span>
+        <span class="chip" id="pzSolved" style="display:none;background:#e3ecdc;color:#3c6336">Solved</span>
+      </div>
+      <p class="helper" id="pzIntro"></p>
+      <div class="moves" id="pzMoves" aria-live="polite"><span class="helper">Your moves will appear here.</span></div>
+      <div class="feedback" id="pzFeed"></div>
+      <div class="puzzle-actions">
+        <button class="btn gold small" id="pzHint">Hint</button>
+        <button class="btn ghost small" id="pzSolution">Show solution</button>
+        <button class="btn ghost small" id="pzReset">Reset puzzle</button>
+      </div>
+      <div class="progress-row">
+        <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle class="bg" cx="27" cy="27" r="22"/><circle class="fg" id="pzRing" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
+        <div><b id="pzCount">0 of 3 puzzles solved</b><br><span class="helper">Solve all three and your streak grows by a day.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 OPENINGS ============ -->
+<section class="sec wrap" id="openings">
+  <p class="num">02 · OPENINGS</p>
+  <h2>Start the game with a plan.</h2>
