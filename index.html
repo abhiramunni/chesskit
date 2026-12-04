@@ -553,3 +553,69 @@ var PUZZLES=[
    tree:{'c6e7':{san:'1. Ne7+',reply:'g8h8',replySan:'1... Kh8',then:'e7c8',thenSan:'2. Nxc8',done:'win'}},
    hint:'Knights attack in an L. Which square attacks both the king on g8 and the queen on c8?',
    explain:'Ne7+ forks the king on g8 and the queen on c8. The king must move, and the knight takes the queen next move. A fork wins material because one piece attacks two \u2014 and the king always has to run first.'},
+  {id:'p3',name:'The queen sacrifice',diff:'Hard',diffClass:'hard',goal:'Mate in 2',
+   intro:'Give up the queen to drag the rook away \u2014 then the rook you kept finishes the job. Three first moves work; the queen sacrifice is the prettiest.',
+   pieces:{e8:'bR',g8:'bK',g7:'bP',h7:'bP',d6:'wQ',a3:'wB',f1:'wR',g1:'wK'},
+   tree:{
+     'd6f8':{san:'1. Qf8+',reply:'e8f8',replySan:'1... Rxf8',then:'f1f8',thenSan:'2. Rxf8#',done:'mate'},
+     'd6e6':{san:'1. Qe6+',reply:'g8h8',replySan:'1... Kh8',then:'e6e8',thenSan:'2. Qxe8#',done:'mate'},
+     'f1f8':{san:'1. Rf8+',reply:'e8f8',replySan:'1... Rxf8',then:'d6f8',thenSan:'2. Qxf8#',done:'mate'}
+   },
+   hint:'The black rook on e8 is the only piece defending the king. Sacrifice something on f8 and it has to take.',
+   explain:'1. Qf8+ Rxf8 2. Rxf8# \u2014 the queen drags the rook to f8, and your rook takes it with check. The bishop on a3 guards f8, so the king cannot capture, and its own pawns block every escape. (Qe6+ and Rf8+ also mate in two \u2014 same idea, different sacrifice.)'}
+];
+var pz={idx:0,node:null,pieces:{},selected:null,hints:[],busy:false,lastMove:null,anim:0};
+function showFeed(kind,msg){ var f=$('pzFeed'); f.className='feedback show '+kind; f.textContent=msg; }
+function hideFeed(){ var f=$('pzFeed'); f.className='feedback'; f.textContent=''; }
+function solvedCount(){ var n=0; for(var i=0;i<PUZZLES.length;i++){ if(state.puzzleSolved[PUZZLES[i].id]) n++; } return n; }
+function updatePuzzleMeta(){
+  var P=PUZZLES[pz.idx];
+  $('pzDiff').textContent=P.diff; $('pzDiff').className='diff '+P.diffClass;
+  $('pzName').textContent=P.name; $('pzGoal').textContent=P.goal; $('pzIntro').textContent=P.intro;
+  $('pzSolved').style.display=state.puzzleSolved[P.id]?'':'none';
+  var n=solvedCount();
+  $('pzCount').textContent=n+' of 3 puzzles solved';
+  $('pzRing').setAttribute('stroke-dashoffset', String(138.2*(1-n/3)));
+  var tabs=$('puzzleTabs').querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle('on', i===pz.idx); }
+  $('streakChip').textContent=state.streak+'-day streak';
+}
+function renderPuzzleBoard(){
+  renderBoard($('puzzleBoard'), pz.pieces, {selected:pz.selected,hints:pz.hints,lastMove:pz.lastMove,onClick:onPuzzleSquare});
+}
+function loadPuzzle(i){
+  pz.idx=i; var P=PUZZLES[i];
+  pz.pieces={}; for(var k in P.pieces) pz.pieces[k]=P.pieces[k];
+  pz.node=P.tree; pz.selected=null; pz.hints=[]; pz.busy=false; pz.lastMove=null; pz.anim++;
+  $('pzMoves').innerHTML='<span class="helper">Your moves will appear here.</span>';
+  hideFeed(); renderPuzzleBoard(); updatePuzzleMeta();
+}
+function addMoveChip(san){
+  var m=$('pzMoves');
+  if(m.querySelector('.helper')) m.innerHTML='';
+  var s=document.createElement('span'); s.className='mv'; s.textContent=san; m.appendChild(s);
+}
+function puzzleDone(msg){
+  var P=PUZZLES[pz.idx];
+  var first=!state.puzzleSolved[P.id];
+  state.puzzleSolved[P.id]=true;
+  var allSolved=solvedCount()===3;
+  if(allSolved && state.lastPuzzleDay!==todayStr()){
+    state.streak++; state.lastPuzzleDay=todayStr();
+    toast('Streak +1 \u2014 all three puzzles solved today.');
+  }
+  save(); updatePuzzleMeta();
+  showFeed('good', msg);
+  if(first) toast('Puzzle solved \u2014 nice move.');
+}
+function playPuzzleMove(uci){
+  var br=pz.node[uci]; if(!br) return;
+  applyMove(pz.pieces, uci);
+  addMoveChip(br.san);
+  pz.lastMove=[uci.slice(0,2),uci.slice(2)];
+  pz.selected=null; pz.hints=[];
+  renderPuzzleBoard();
+  if(!br.reply){
+    if(br.done==='mate'){ puzzleDone('Checkmate! '+PUZZLES[pz.idx].explain); return; }
+    if(br.done==='win'){ puzzleDone(PUZZLES[pz.idx].explain); return; }
+  }
