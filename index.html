@@ -300,3 +300,71 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section class="sec wrap" id="openings">
   <p class="num">02 · OPENINGS</p>
   <h2>Start the game with a plan.</h2>
+  <p class="lede">Four openings every beginner should know. Step through each line on the board and read the one idea behind it.</p>
+  <div class="darksec">
+    <h3>Opening explorer</h3>
+    <p class="lede">Pick an opening, then step through it move by move. The board below always starts from the standard setup.</p>
+    <div class="op-cards" id="opCards"></div>
+    <div class="op-stage">
+      <div>
+        <div class="board" id="opBoard" role="application" aria-label="Opening explorer board"></div>
+        <div class="stepper">
+          <button class="btn small" id="opPrev">← Previous</button>
+          <button class="btn gold small" id="opNext">Next move →</button>
+          <button class="btn small" id="opReset">Restart line</button>
+        </div>
+      </div>
+      <div>
+        <h3 id="opName" style="font-size:26px">Italian Game</h3>
+        <p style="color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.08em" id="opEco">C50 · 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5</p>
+        <p style="color:#e8dcc4;margin-top:10px" id="opIdea"></p>
+        <div class="op-moves" id="opMoves"></div>
+        <p class="helper" style="color:#bfae8d;margin-top:12px" id="opTip"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 TACTICS ============ -->
+<section class="sec wrap" id="tactics">
+  <p class="num">03 · TACTICS</p>
+  <h2>Six tricks that win games.</h2>
+  <p class="lede">Most beginner games are not lost on strategy. They are lost on one tactic, spotted too late. Learn to see all six.</p>
+  <div class="tac-grid" id="tacGrid"></div>
+</section>
+
+<!-- ============ 04 GAME LOG ============ -->
+<section class="sec wrap" id="log">
+  <p class="num">04 · MY GAMES</p>
+  <h2>Your games, remembered.</h2>
+  <p class="lede">Log every game you play — online, at the club, or against a friend. Patterns show up fast: which colour you score with, which opening lets you down.</p>
+  <div class="log-grid">
+    <div class="card log-form">
+      <h3 style="font-size:21px">Log a game</h3>
+      <form id="gameForm">
+        <label for="gOpp">Opponent</label>
+        <input id="gOpp" required maxlength="40" placeholder="e.g. Arjun, or lichess username">
+        <div class="row">
+          <div><label for="gColour">You played</label>
+            <select id="gColour"><option value="White">White</option><option value="Black">Black</option></select></div>
+          <div><label for="gResult">Result</label>
+            <select id="gResult"><option value="W">Win</option><option value="L">Loss</option><option value="D">Draw</option></select></div>
+        </div>
+        <label for="gOpening">Opening (optional)</label>
+        <input id="gOpening" maxlength="40" placeholder="e.g. Italian Game">
+        <label for="gDate">Date</label>
+        <input id="gDate" type="date" required>
+        <label for="gNote">One line about the game (optional)</label>
+        <textarea id="gNote" rows="2" maxlength="140" placeholder="What decided it?"></textarea>
+        <div style="margin-top:16px"><button class="btn gold" type="submit">Save game</button></div>
+      </form>
+    </div>
+    <div>
+      <div class="stat-tiles">
+        <div class="stat-tile"><b id="stPlayed">0</b><span>games</span></div>
+        <div class="stat-tile"><b id="stWins">0</b><span>wins</span></div>
+        <div class="stat-tile"><b id="stScore">0%</b><span>score</span></div>
+        <div class="stat-tile"><b id="stWhite">–</b><span>win % as White</span></div>
+      </div>
+      <div class="card" style="padding:18px 18px 8px;margin-bottom:16px">
+        <b style="font-size:15px">Points over time</b>
