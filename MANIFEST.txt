@@ -1,0 +1,49 @@
+ChessKit — Learn Chess the Fun Way
+Built: 2026-12-04 (morning app of the daily ship pipeline)
+Repo: abhiramunni/chesskit
+Live: https://abhiramunni.github.io/chesskit/ (verify after publish)
+
+FILES
+  index.html            1,396,215 bytes — full app, both photos embedded as base64 data URIs
+  index-publish.html       65,572 bytes — publish version, references chesskit-hero.webp / chesskit-flatlay.webp
+  chesskit-hero.webp       365,228 bytes — repo-root photo (also in assets/)
+  chesskit-flatlay.webp    632,746 bytes — repo-root photo (also in assets/)
+  README.md                 complete (features, how to use, accuracy notes, tech, files)
+  qa-test.js               135 assertions, all passing (jsdom; harness in qa/ — local only, not for publish)
+  favicon.svg                 knight on espresso
+  .nojekyll                   0 bytes
+  LICENSE                   MIT
+  404.html                    chess-themed 404
+  robots.txt
+  assets/chesskit-hero.webp
+  assets/chesskit-flatlay.webp
+  pubchunks/p01..p19 — index-publish.html split at newline boundaries (~3.65 KB each);
+    concatenated in order, reassembles BYTE-IDENTICAL to index-publish.html (verified with cmp)
+
+QA
+  node --check: OK on the script extracted from BOTH index.html and index-publish.html (scripts identical)
+  jsdom suite: 135/135 assertions pass, zero uncaught JS errors
+  No pictographic emoji / dingbats anywhere in the file
+  2 real bugs found & fixed pre-publish (puzzle engine: P2 'done' fired on the first move
+    instead of after the reply; P3 final move carried mate:true but no done:'mate', so it
+    never completed — both fixed, plus a token guard so stale reply timeouts cannot clobber
+    a fresh puzzle). 1 test-expectation fix (puzzle 2 has 7 pieces, not 8).
+  All puzzle lines, opening lines, tactics diagrams and quiz counting answers verified
+    with python-chess before publishing (see README accuracy notes).
+
+LAYOUT
+  "chess club table" — photo hero with stat chips + championship strip, big interactive
+  board left + puzzle panel right, dark opening-explorer panel, tactics card grid with
+  mini boards, game-log split (form + stats/chart/list), centred quiz card deck,
+  guides accordion, flatlay photo band, settings. Structurally different from
+  FirstAidKit (triage desk, 3 Dec morning), LensKit (viewfinder, 3 Dec noon) and
+  GiftKit (gift drawer / occasion calendar, 3 Dec evening).
+
+COMMIT PLAN (29 total — within the 20-30 rule; differs from 3 Dec's 27/30/28)
+  1 README, 2-20 index.html p01-p19, 21 hero webp, 22 flatlay webp, 23 favicon.svg,
+  24 LICENSE, 25 MANIFEST.txt, 26 qa-test.js, 27 .nojekyll, 28 404.html, 29 robots.txt
+
+NOTES
+  - qa/ contains a symlink to the goal qa-modules node_modules (local harness only — do NOT publish).
+  - Portfolio NOT updated, per the 2026-11-10 rule. Publishing (repo creation, paste
+    rounds, Pages enable, live verification) is the parent agent's step.
