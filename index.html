@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChessKit — Learn Chess the Fun Way</title>
+<meta name="description" content="ChessKit — daily puzzles, openings, tactics, a game log and a level quiz. Learn chess one good move at a time.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f1e5; --paper2:#efe6d2; --card:#fffdf7; --ink:#2b2118; --ink2:#6b5741;
+  --bronze:#b07d3c; --amber:#d9a441; --gold:#e8c96a; --terra:#c05b2e; --terra2:#a34a24;
+  --dark:#241a12; --dark2:#3a2c1e; --line:#e2d5bd; --good:#4c7a45; --bad:#b3402e;
+  --sq-light:#f0d9b5; --sq-dark:#b58863;
+  --shadow:0 10px 30px rgba(43,33,24,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px}
+a{color:var(--terra)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);font-weight:800}
+.sec{padding:64px 0 8px}
+.sec h2{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:8px 0 6px}
+.sec .lede{color:var(--ink2);max-width:640px;font-size:16px}
+.num{font-family:Fraunces,serif;font-size:13px;font-weight:700;color:var(--terra);letter-spacing:.12em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:15px;background:var(--ink);color:#fbf6ec;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(43,33,24,.25)}
+.btn.gold{background:linear-gradient(135deg,#d9a441,#b07d3c);color:#241a12}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.small{padding:8px 14px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.helper{font-size:13.5px;color:var(--ink2)}
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 120% at 50% 0%,#3a2c1e 0%,#241a12 55%,#17100a 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f7f1e5;text-align:center;transition:opacity .6s,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro .knight{width:92px;height:92px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+#intro h1{font-size:clamp(44px,9vw,84px);font-weight:900;line-height:1;margin-top:18px}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(24px);animation:rise .7s forwards}
