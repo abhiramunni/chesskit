@@ -807,3 +807,53 @@ function drawChart(gs){
   var cv=$('scoreChart'); if(!cv) return;
   var ctx=null; try{ ctx=cv.getContext('2d'); }catch(e){ ctx=null; }
   if(!ctx) return;
+  var W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#e2d5bd'; ctx.lineWidth=1;
+  for(var i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(0,H*i/4); ctx.lineTo(W,H*i/4); ctx.stroke(); }
+  if(!gs.length){ ctx.fillStyle='#6b5741'; ctx.font='14px Inter, sans-serif'; ctx.fillText('Log a game and your line starts here.', 16, H/2); return; }
+  var cum=0, ptsArr=gs.map(function(g){ cum+=gamePoints(g.result); return cum; });
+  var max=Math.max.apply(null, ptsArr.concat([1]));
+  var x0=14, x1=W-14, y0=H-16, y1=16;
+  ctx.strokeStyle='#b07d3c'; ctx.lineWidth=2.5; ctx.beginPath();
+  ptsArr.forEach(function(p,i){
+    var x=gs.length===1?(x0+x1)/2:x0+(x1-x0)*i/(gs.length-1);
+    var y=y0-(y1? (y0-y1)*p/max : 0);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.fillStyle='#c05b2e';
+  ptsArr.forEach(function(p,i){
+    var x=gs.length===1?(x0+x1)/2:x0+(x1-x0)*i/(gs.length-1);
+    var y=y0-(y0-y1)*p/max;
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle='#6b5741'; ctx.font='12px Inter, sans-serif';
+  ctx.fillText('Total points: '+cum, 14, 14);
+}
+$('gameForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var g={id:'g'+Date.now(),opp:$('gOpp').value.trim(),colour:$('gColour').value,opening:$('gOpening').value.trim(),result:$('gResult').value,date:$('gDate').value||todayStr(),note:$('gNote').value.trim(),sample:false};
+  if(!g.opp){ toast('Add an opponent name first.'); return; }
+  state.games.push(g); save(); renderGames();
+  $('gameForm').reset();
+  toast('Game saved.');
+});
+
+/* ---------- quiz ---------- */
+var QUIZ=[
+  {q:'A knight on d4 attacks how many squares?',concept:'Knights jump in an L: two squares one way, one square the other. They are the only piece that jumps over others.',
+   opts:['4 squares','6 squares','8 squares','12 squares'],a:2,
+   expl:'8 squares \u2014 b3, b5, c2, c6, e2, e6, f3 and f5. In the middle of the board a knight is at its strongest; in a corner it attacks just two.'},
+  {q:'On an empty board, a bishop on c4 attacks how many squares?',concept:'Bishops slide diagonally as far as the board allows. Count the squares on all four diagonals.',
+   opts:['7 squares','9 squares','11 squares','13 squares'],a:2,
+   expl:'11 squares. From c4 the diagonals run to a2, a6, f7, g8 and f1 \u2014 long diagonals are why bishops love open positions.'},
+  {q:'How many legal moves does White have at the very start of a game?',concept:'Count every pawn push and every knight jump White can play on move one.',
+   opts:['16 moves','18 moves','20 moves','24 moves'],a:2,
+   expl:'20 moves \u2014 sixteen pawn moves (eight pawns, each can go one or two squares) plus four knight moves. The queen, bishops, rooks and king are all blocked at the start.'},
+  {q:'How much is a rook worth in the usual point count?',concept:'The standard values are pawn 1, knight 3, bishop 3, rook 5, queen 9. They are a guide, not a law.',
+   opts:['3 points','5 points','9 points','1 point'],a:1,
+   expl:'5 points. A rook is worth more than a knight or bishop, which is why trading your rook for a minor piece is usually a bad deal.'},
+  {q:'From d1, how many squares does the queen attack at the start of the game?',concept:'At the start, the queen is hemmed in by her own pieces. Count only the squares she can actually reach.',
+   opts:['3 squares','5 squares','7 squares','9 squares'],a:1,
+   expl:'5 squares \u2014 c1, c2, d2, e1 and e2. Her own pawns, knight and bishop block everything else. Development is mostly about clearing these lines.'},
