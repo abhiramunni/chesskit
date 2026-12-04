@@ -684,3 +684,61 @@ var OPENINGS=[
    idea:'Black refuses to copy 1... e5 and fights for the centre from the side. The sharpest reply to 1. e4 \u2014 expect a fight, not a quiet game.',
    tip:'After 4... Nf6, develop with Nc3 and play for a kingside attack. Black will counter on the queenside. Both sides attack \u2014 that is the point.',
    moves:[['e2e4','e4'],['c7c5','c5'],['g1f3','Nf3'],['d7d6','d6'],['d2d4','d4'],['c5d4','cxd4'],['f3d4','Nxd4'],['g8f6','Nf6']]},
+  {id:'queens',name:'Queen\u2019s Gambit',eco:'D06',line:'1. d4 d5 2. c4 e6 3. Nc3 Nf6',
+   idea:'White offers a pawn to lure the black pawn off the centre. Black usually declines with e6 \u2014 and White gets a lasting space advantage.',
+   tip:'If Black takes the pawn (2... dxc4), do not panic: play e3 and Bxc4 and you are better developed. The gambit is a loan, not a gift.',
+   moves:[['d2d4','d4'],['d7d5','d5'],['c2c4','c4'],['e7e6','e6'],['b1c3','Nc3'],['g8f6','Nf6']]},
+  {id:'london',name:'London System',eco:'A46',line:'1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5',
+   idea:'Same setup almost every game: bishop out early, solid pawns, castle, then push. The most low-maintenance opening a beginner can learn.',
+   tip:'The London is about the plan, not the move order. Develop, castle, play c3 and e3, and only then decide where to attack.',
+   moves:[['d2d4','d4'],['d7d5','d5'],['c1f4','Bf4'],['g8f6','Nf6'],['e2e3','e3'],['e7e6','e6'],['g1f3','Nf3'],['c7c5','c5']]}
+];
+var op={idx:0,step:0};
+function openingPieces(){
+  var p={}; for(var k in START_PIECES) p[k]=START_PIECES[k];
+  var mv=OPENINGS[op.idx].moves;
+  for(var i=0;i<op.step;i++) applyMove(p, mv[i][0]);
+  return p;
+}
+function renderOpening(){
+  var O=OPENINGS[op.idx];
+  $('opName').textContent=O.name;
+  $('opEco').textContent=O.eco+' \u00b7 '+O.line;
+  $('opIdea').textContent=O.idea;
+  $('opTip').textContent='Tip: '+O.tip;
+  var last=null;
+  if(op.step>0){ var u=O.moves[op.step-1][0]; last=[u.slice(0,2),u.slice(2)]; }
+  renderBoard($('opBoard'), openingPieces(), {lastMove:last});
+  var html='';
+  O.moves.forEach(function(m,i){
+    var n=Math.floor(i/2)+1; var pre=(i%2===0)?(n+'. '):'';
+    html+='<span class="mv" style="'+(i<op.step?'':'opacity:.45')+'">'+pre+m[1]+'</span>';
+  });
+  $('opMoves').innerHTML=html;
+  var cards=$('opCards').querySelectorAll('.op-card');
+  for(var i=0;i<cards.length;i++){ cards[i].classList.toggle('on', i===op.idx); }
+  $('opPrev').disabled=op.step===0;
+  $('opNext').disabled=op.step>=O.moves.length;
+  $('opNext').textContent=op.step>=O.moves.length?'Line complete':'Next move \u2192';
+}
+function buildOpeningCards(){
+  var c=$('opCards'); c.innerHTML='';
+  OPENINGS.forEach(function(O,i){
+    var b=document.createElement('button');
+    b.className='op-card';
+    b.innerHTML='<span class="eco">'+O.eco+'</span><b>'+esc(O.name)+'</b><span>'+esc(O.line)+'</span>';
+    b.addEventListener('click', function(){ op.idx=i; op.step=0; renderOpening(); });
+    c.appendChild(b);
+  });
+}
+$('opPrev').addEventListener('click', function(){ if(op.step>0){ op.step--; renderOpening(); } });
+$('opNext').addEventListener('click', function(){ if(op.step<OPENINGS[op.idx].moves.length){ op.step++; renderOpening(); } });
+$('opReset').addEventListener('click', function(){ op.step=0; renderOpening(); });
+
+/* ---------- tactics ---------- */
+var TACTICS=[
+  {name:'The fork',tryId:'p2',pieces:{c8:'bQ',g8:'bK',f7:'bP',g7:'bP',h7:'bP',c6:'wN',g1:'wK'},
+   text:'One piece attacks two at once. Here the knight on c6 jumps to e7 and checks the king while attacking the queen \u2014 the king runs, the queen falls. Knights are the best forkers because their L-shape is hard to see coming.'},
+  {name:'The pin',tryId:null,pieces:{e8:'bK',e6:'bN',e1:'wR',g1:'wK'},
+   text:'A piece cannot move because it shields something more valuable. The knight on e6 is pinned to its king by the rook on e1 \u2014 step aside and the king is in check. Win the pinned piece by attacking it a second time.'},
+  {name:'The skewer',tryId:null,pieces:{e8:'bQ',e7:'bK',e1:'wR',g1:'wK'},
